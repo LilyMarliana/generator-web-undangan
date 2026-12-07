@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../../lib/layout.php';
+require_once __DIR__ . '/../../lib/premium.php';
 require_user();
 
 $id = (int)($_GET['id'] ?? 0);
@@ -36,6 +37,61 @@ app_header($p['title'], 'undangan', [
     <div class="stat"><span class="stat-ico"><?= icon('check') ?></span><div><div class="stat-val"><?= (int)$rs['total'] ?></div><div class="stat-label">RSVP masuk</div></div></div>
     <div class="stat"><span class="stat-ico"><?= icon('users') ?></span><div><div class="stat-val"><?= (int)$rs['tamu'] ?></div><div class="stat-label">Tamu akan hadir</div></div></div>
     <div class="stat"><span class="stat-ico"><?= icon('chat') ?></span><div><div class="stat-val"><?= $wishCount ?></div><div class="stat-label">Ucapan tamu</div></div></div>
+</section>
+
+<?php
+$uid = (int)current_user()['id'];
+premium_expire_stale($uid);
+$ps  = premium_status($uid);
+$jst = $db->prepare("SELECT slug, status, error FROM hosted_invitations WHERE prompt_id=? AND user_id=? ORDER BY id DESC LIMIT 1");
+$jst->execute([$id, $uid]);
+$job     = $jst->fetch();
+$liveUrl = ($job && $job['status'] === 'done') ? rtrim(BASE_URL, '/') . '/i/' . $job['slug'] : null;
+$busy    = $job && in_array($job['status'], ['queued', 'running'], true);
+?>
+<section class="card mb">
+    <h2 class="card-title">Undangan Online <span class="badge b-accent">Premium</span></h2>
+    <?php if (!$ps['active']): ?>
+        <p class="muted">Buat undangan jadi dan langsung online oleh AI, tanpa menyalin prompt ke tempat lain. Tersedia untuk pengguna Premium.</p>
+        <a class="btn-outline btn-sm" href="premium.php">Lihat paket Premium</a>
+    <?php else: ?>
+        <?php if ($liveUrl): ?>
+            <div class="keybox">
+                <code><?= e($liveUrl) ?></code>
+                <button type="button" class="btn-success btn-sm" data-copy="<?= e($liveUrl) ?>" data-label="Salin">Salin</button>
+            </div>
+            <p style="margin:10px 0;"><a class="btn btn-sm" href="<?= e($liveUrl) ?>" target="_blank" rel="noopener">Buka undangan</a></p>
+        <?php endif; ?>
+        <?php if ($job && $job['status'] === 'failed'): ?>
+            <div class="alert alert-error" role="status">Pembuatan terakhir gagal: <?= e((string)$job['error']) ?>. Kuota pembuatan sudah dikembalikan.</div>
+        <?php endif; ?>
+        <?php if ($busy): ?>
+            <p><strong>Undangan sedang dibuat...</strong></p>
+            <p class="small muted">Biasanya 1 sampai 5 menit. Halaman ini memperbarui sendiri, jadi kamu tidak perlu menunggu di sini.</p>
+            <script>
+            (function () {
+                function check() {
+                    fetch('premium_status.php?id=<?= $id ?>', {credentials: 'same-origin', cache: 'no-store'})
+                        .then(function (r) { return r.json(); })
+                        .then(function (d) {
+                            if (d.status === 'done' || d.status === 'failed') { location.reload(); }
+                            else { setTimeout(check, 5000); }
+                        })
+                        .catch(function () { setTimeout(check, 8000); });
+                }
+                setTimeout(check, 5000);
+            })();
+            </script>
+        <?php elseif ($ps['credits'] > 0): ?>
+            <form method="post" action="premium_create.php" class="form-actions" data-confirm="Gunakan 1 kuota pembuatan AI? Sisa kuota: <?= (int)$ps['credits'] ?> kali.">
+                <?= csrf_field() ?><input type="hidden" name="id" value="<?= $id ?>">
+                <button class="btn-primary" type="submit"><?= $job ? 'Buat ulang otomatis' : 'Buat Otomatis' ?></button>
+            </form>
+        <?php else: ?>
+            <div class="alert alert-info" role="status">Kuota pembuatan AI habis. <a href="premium.php">Beli paket lagi</a> untuk menambah kuota.</div>
+        <?php endif; ?>
+        <p class="small muted" style="margin-top:10px;">Sisa kuota pembuatan AI: <strong><?= (int)$ps['credits'] ?></strong> kali. Paket aktif sampai <?= e(fmt_date($ps['expires'], false)) ?>. Setiap pembuatan menghasilkan alamat baru.</p>
+    <?php endif; ?>
 </section>
 
 <div class="grid-2 mb">

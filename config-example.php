@@ -1,5 +1,11 @@
 <?php
-session_start();
+// Halaman publik (storage.php, i.php) dan pekerja CLI tidak boleh memulai sesi
+if (
+    session_status() === PHP_SESSION_NONE &&
+    !in_array(basename($_SERVER['SCRIPT_FILENAME'] ?? ''), ['storage.php', 'i.php', 'generate_invitation.php'], true)
+) {
+    session_start();
+}
 
 define('DB_HOST', '127.0.0.1');
 define('DB_PORT', 3306);
@@ -61,3 +67,9 @@ function csrf_check($token) {
 
 define('MIDTRANS_SERVER_KEY', 'ISI_SERVER_KEY_SANDBOX_DI_SINI');
 define('MIDTRANS_IS_PRODUCTION', false);
+
+// Opsional: Signature Secret Key dari dashboard Midtrans (dipakai webhook untuk memvalidasi notifikasi).
+define('MIDTRANS_SIGNATURE_KEY', '');
+
+// Fitur Premium: API key Gemini dari https://aistudio.google.com/apikey (jangan di-commit).
+define('GEMINI_API_KEY', '');

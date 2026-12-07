@@ -9,7 +9,7 @@
  *   ... isi halaman ...
  *   app_footer();
  */
-require_once __DIR__ . '/../config.php';
+require_once '/etc/invitia/config.php';
 require_once __DIR__ . '/auth.php';
 
 /* ---------- Pesan flash (tampil sekali lalu hilang) ---------- */
@@ -55,7 +55,7 @@ function has_active_pro(): bool {
       $user = current_user();
       $expiresAt = $user['subscription_expires_at'] ?? null;
 
-      return ($user['plan'] ?? 'free') === 'pro'
+      return in_array(($user['plan'] ?? 'free'), ['pro', 'premium'], true)
           && is_string($expiresAt)
           && strtotime($expiresAt) > time();
   }

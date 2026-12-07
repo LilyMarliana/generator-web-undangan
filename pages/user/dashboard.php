@@ -126,10 +126,16 @@ app_header('Ringkasan', 'dashboard', [
         </div>
     </section>
 
+    <?php
+    require_once __DIR__ . '/../../lib/payment.php';
+    require_once __DIR__ . '/../../lib/premium.php';
+    $prem = premium_status((int)current_user()['id']);
+    ?>
     <section class="card">
         <h2 class="card-title">Kuota pembuatan hari ini</h2>
         <?php if ($quota === null): ?>
-            <p><strong>Paket Pro aktif</strong></p>
+            <p><strong><?= $prem['active'] ? 'Paket Premium aktif' : 'Paket Pro aktif' ?></strong></p>
+            <?php if ($prem['active']): ?><p class="small muted">Sisa kuota pembuatan AI: <strong><?= (int)$prem['credits'] ?></strong> kali.</p><?php endif; ?>
             <p class="small muted">Prompt tanpa batas sampai <?= e(fmt_date($_SESSION['user']['subscription_expires_at'], false)) ?>.</p>
         <?php else: ?>
             <p><strong><?= $remaining ?></strong> dari <?= $quota ?> kuota tersisa</p>
@@ -139,6 +145,14 @@ app_header('Ringkasan', 'dashboard', [
                 <?= csrf_field() ?>
                 <button class="btn-primary" type="submit">Upgrade Pro: Rp18.000 / 30 hari</button>
             </form>
+        <?php endif; ?>
+
+        <?php if (!$prem['active']): ?>
+            <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--line);">
+                <p><strong>Coba Premium</strong></p>
+                <p class="small muted">Undangan dibuat otomatis oleh AI dan langsung online. Mulai Rp<?= number_format(min(array_column(PREMIUM_PLANS, 'price')), 0, ',', '.') ?>.</p>
+                <a class="btn-outline btn-sm" href="premium.php">Lihat paket</a>
+            </div>
         <?php endif; ?>
 
         <h3 class="card-title" style="margin-top:22px;">Undangan terbaru
