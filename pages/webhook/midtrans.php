@@ -81,7 +81,7 @@ try {
     }
 
     if (
-        $payment['plan'] !== 'pro' ||
+        ($payment['plan'] !== 'pro' && premium_plan_info((string)$payment['plan']) === null) ||
         !is_numeric($grossAmount) ||
         (int)(float)$grossAmount !== (int)$payment['amount']
     ) {
@@ -109,7 +109,24 @@ try {
 
     $alreadyPaid = in_array($payment['status'], ['settlement', 'capture'], true);
 
-    if ($isSuccessful && !$alreadyPaid) {
+    $premiumInfo = premium_plan_info((string)$payment['plan']);
+    if ($isSuccessful && !$alreadyPaid && $premiumInfo !== null) {
+        $stmt = $db->prepare(
+            "UPDATE users
+            SET subscription_expires_at = DATE_ADD(
+                    CASE
+                        WHEN plan = 'premium' AND subscription_expires_at > NOW() THEN subscription_expires_at
+                        ELSE NOW()
+                    END,
+                    INTERVAL ? DAY
+                ),
+                premium_credits = premium_credits + ?,
+                plan = 'premium',
+                subscription_status = 'active'
+            WHERE id = ?"
+        );
+        $stmt->execute([(int)$premiumInfo['days'], (int)$premiumInfo['credits'], $payment['user_id']]);
+    } elseif ($isSuccessful && !$alreadyPaid) {
         $stmt = $db->prepare(
             "UPDATE users
             SET plan='pro',

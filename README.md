@@ -105,12 +105,40 @@ Untuk membuat akun admin, ubah kolom `role` menjadi `admin` pada baris user di t
 
 ---
 
+## ⭐ Fitur Premium (undangan otomatis + hosting)
+
+Paket di atas Pro. Setelah prompt jadi, pengguna Premium bisa menekan **Buat Otomatis**: Gemini membuat undangan HTML lengkap, lalu di-hosting di `/i/<slug>`.
+
+| Paket | Harga | Masa aktif | Kuota pembuatan AI |
+|-------|-------|------------|--------------------|
+| Premium 7 Hari  | Rp 38.000 | 7 hari  | 3 kali  |
+| Premium 14 Hari | Rp 45.000 | 14 hari | 5 kali  |
+| Premium 30 Hari | Rp 50.000 | 30 hari | 10 kali |
+
+**Cara kerja**
+1. `premium_create.php` memeriksa CSRF, kepemilikan prompt, paket aktif, dan tidak ada job berjalan, lalu mengurangi kuota dan membuat baris `hosted_invitations` dalam satu transaksi.
+2. Pekerja CLI `generate_invitation.php` dijalankan di latar belakang, memanggil Gemini, memvalidasi HTML, dan menyimpannya ke S3 (`hosted/<slug>.html`). Kalau gagal, kuota dikembalikan satu kali.
+3. Browser memantau status lewat `premium_status.php`.
+4. `i.php` menyajikan undangan hanya selama paket Premium pemilik masih aktif; setelah itu HTTP 410.
+
+**Keamanan hasil AI**: halaman `/i/` dikirim dengan Content-Security-Policy ketat (sandbox, tanpa form-action, skrip hanya dari cdnjs/jsdelivr), `nosniff`, dan tanpa cookie sesi.
+
+**Pemasangan di server**
+1. Jalankan `migration_premium.sql` pada database.
+2. Isi `GEMINI_API_KEY` dan `MIDTRANS_SIGNATURE_KEY` di config (di luar repo, jangan di-commit).
+3. Salin `deploy/generate_invitation.php` ke `/opt/invitia/` (direktori 750, berkas 640, pemilik root:www-data).
+4. Pastikan `/usr/bin/php` ada dan fungsi `exec()` tidak dinonaktifkan.
+5. Gunakan `STORAGE_DRIVER = 's3'` dengan izin PutObject/GetObject pada `hosted/*`.
+6. Pastikan `.htaccess` memuat aturan `/i/<slug>` dan config tidak memulai sesi untuk `i.php` dan `generate_invitation.php` (lihat `config-example.php`).
+
 ## ⚠️ Batasan Upload
 
 | Media  | Format                | Ukuran Maks |
 |--------|-----------------------|-------------|
 | Gambar | jpg, jpeg, png        | 2 MB        |
 | Musik  | mp3                   | 5 MB        |
+
+> **Catatan musik:** upload musik membutuhkan `ffmpeg` dan fungsi `exec()` aktif. Musik dikonversi ke MP3 stereo 96 kbps (maks. 5 menit). Jika keduanya tidak tersedia, upload musik ditolak; upload foto tidak terpengaruh.
 
 ---
 
