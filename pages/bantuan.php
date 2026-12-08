@@ -31,7 +31,7 @@ $P['cara-penggunaan'] = ['Cara penggunaan', <<<HTML
 </ol>
 <p class="note">Tips: tulis cerita dan ucapan secara garis besar saja. AI yang akan merapikan bahasanya. Foto maksimal 2 MB dan musik maksimal 5 MB.</p>
 HTML];
-$P['paket'] = ['Paket Free & Pro', <<<HTML
+$P['paket'] = ['Paket Free, Pro & Premium', <<<HTML
 <table><thead><tr><th></th><th>Free</th><th>Pro</th></tr></thead><tbody>
 <tr><th>Harga</th><td>Rp0</td><td>{$harga} / {$hari} hari</td></tr>
 <tr><th>Prompt per hari</th><td>5</td><td>Tanpa batas</td></tr>
@@ -40,6 +40,14 @@ $P['paket'] = ['Paket Free & Pro', <<<HTML
 </tbody></table>
 <h3>Cara upgrade</h3>
 <p>Masuk ke dashboard, pilih upgrade ke Pro, lalu bayar lewat Midtrans. Paket aktif otomatis setelah pembayaran lunas dan berlaku {$hari} hari. Membayar lagi sebelum masa aktif habis akan menambah {$hari} hari dari sisa masa aktifmu. Pro tidak diperpanjang otomatis.</p>
+<h3>Paket Premium</h3>
+<p>Premium membuat undangan website otomatis dengan AI dan men-hosting-nya di alamat khusus. Semua fitur Pro sudah termasuk.</p>
+<table><thead><tr><th>Paket</th><th>Harga</th><th>Pembuatan AI</th></tr></thead><tbody>
+<tr><th>7 hari</th><td>Rp38.000</td><td>3 kali</td></tr>
+<tr><th>14 hari</th><td>Rp45.000</td><td>5 kali</td></tr>
+<tr><th>30 hari</th><td>Rp50.000</td><td>10 kali</td></tr>
+</tbody></table>
+<p>Undangan yang di-hosting hanya bisa dibuka selama masa Premium aktif. Pilih paketnya dari kartu Premium di dashboard.</p>
 HTML];
 $P['faq'] = ['Pertanyaan umum', <<<HTML
 <details open><summary>Apakah hasilnya langsung berupa website?</summary><p>Invitia menghasilkan prompt. Prompt itu kamu berikan ke AI yang kemudian menulis kode website undangannya.</p></details>
@@ -47,6 +55,7 @@ $P['faq'] = ['Pertanyaan umum', <<<HTML
 <details><summary>Berapa kuota harian?</summary><p>Free mendapat 5 prompt per hari dan reset setiap hari. Pro tidak dibatasi per hari.</p></details>
 <details><summary>Bagaimana RSVP dan ucapan tamu tersimpan?</summary><p>Setiap undangan punya API key unik. Website undangan mengirim data ke API, lalu muncul di dashboard-mu.</p></details>
 <details><summary>Apakah Pro diperpanjang otomatis?</summary><p>Tidak. Setiap pembayaran menambah {$hari} hari masa aktif.</p></details>
+<details><summary>Apa bedanya Premium dengan Pro?</summary><p>Premium membuat undangan otomatis dengan AI dan meng-hosting-nya di alamat khusus, selama masa Premium aktif. Pro hanya membuka prompt tanpa batas harian.</p></details>
 <details><summary>Boleh mengedit setelah prompt dibuat?</summary><p>Boleh. Prompt tersimpan di dashboard dan bisa diedit, dihapus, atau di-generate ulang.</p></details>
 HTML];
 $P['api'] = ['Panduan integrasi API', '<p>Setiap undangan memiliki API key unik di halaman detailnya. Semua respons berformat JSON dengan kolom <code>success</code>. Bila gagal, ada kolom <code>error</code>.</p>'

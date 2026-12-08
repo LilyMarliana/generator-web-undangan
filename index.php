@@ -512,6 +512,10 @@ $jsVer     = @filemtime(__DIR__ . '/assets/landing.js') ?: time();
                         <summary>Bagaimana cara upgrade ke Pro?</summary>
                         <p>Masuk ke dashboard, pilih upgrade ke Pro, lalu bayar lewat Midtrans. Paket aktif otomatis setelah pembayaran lunas dan berlaku 30 hari.</p>
                     </details>
+                    <details>
+                        <summary>Apa itu paket Premium?</summary>
+                        <p>Premium membuat undangan otomatis dengan AI dan langsung meng-hosting-nya di alamat khusus, tanpa kamu menyalin prompt. Pilihan: 7 hari Rp38.000 (3 pembuatan), 14 hari Rp45.000 (5 pembuatan), atau 30 hari Rp50.000 (10 pembuatan). Undangan aktif selama masa Premium berlaku.</p>
+                    </details>
                 </div>
             </div>
         </section>
