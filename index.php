@@ -33,6 +33,12 @@ $PLAN_PRO = [
     'music'  => '5 MB',
 ];
 
+$PLAN_PREMIUM = [
+    'price'  => 'Rp38.000',
+    'period' => 'mulai / 7 hari',
+];
+$premUrl = BASE_URL . '/pages/user/premium.php';
+
 $loggedIn  = is_logged_in();
 $dashUrl   = $loggedIn ? (($_SESSION['user']['role'] === 'admin') ? BASE_URL . '/pages/admin/dashboard.php' : BASE_URL . '/pages/user/dashboard.php') : '';
 $genUrl    = BASE_URL . '/pages/user/generator.php';
@@ -439,7 +445,7 @@ $jsVer     = @filemtime(__DIR__ . '/assets/landing.js') ?: time();
                     </article>
 
                     <article class="plan plan-pro rv" style="--d:.12s">
-                        <span class="plan-badge">Paling lengkap</span>
+                        <span class="plan-badge">Pilihan hemat</span>
                         <header>
                             <h3>Pro</h3>
                             <p class="plan-sub">Untuk yang butuh banyak prompt</p>
@@ -455,21 +461,42 @@ $jsVer     = @filemtime(__DIR__ . '/assets/landing.js') ?: time();
                         <a href="<?= $loggedIn ? $dashUrl : $regUrl ?>" class="btn btn-primary btn-block magnetic"><span><?= $loggedIn ? 'Upgrade ke Pro' : 'Daftar &amp; upgrade ke Pro' ?></span></a>
                         <p class="plan-note">Bayar sekali untuk 30 hari. Tidak diperpanjang otomatis.</p>
                     </article>
+
+                    <article class="plan plan-premium rv" style="--d:.2s">
+                        <span class="plan-badge">Baru</span>
+                        <header>
+                            <h3>Premium</h3>
+                            <p class="plan-sub">Undangan jadi otomatis dan langsung online</p>
+                            <p class="plan-price"><b><?= $PLAN_PREMIUM['price'] ?></b><span><?= $PLAN_PREMIUM['period'] ?></span></p>
+                        </header>
+                        <ul>
+                            <li>Semua fitur Pro, plus:</li>
+                            <li>Undangan dibuat <b>otomatis oleh AI</b> dari prompt-mu</li>
+                            <li><b>Hosting</b> di alamat khusus, siap dibagikan</li>
+                            <li>Pilihan <b>7, 14, atau 30 hari</b> (Rp38.000, Rp45.000, Rp50.000)</li>
+                            <li>Kuota pembuatan AI <b>3, 5, atau 10 kali</b> sesuai paket</li>
+                            <li>Bayar aman lewat <b>Midtrans</b></li>
+                        </ul>
+                        <a href="<?= $loggedIn ? $premUrl : $regUrl ?>" class="btn btn-primary btn-block magnetic"><span><?= $loggedIn ? 'Lihat paket Premium' : 'Daftar &amp; coba Premium' ?></span></a>
+                        <p class="plan-note">Bayar sekali per paket. Tidak diperpanjang otomatis.</p>
+                    </article>
                 </div>
 
                 <div class="compare rv">
                     <table>
-                        <caption class="sr">Perbandingan paket Free dan Pro</caption>
-                        <thead><tr><th scope="col">Fitur</th><th scope="col">Free</th><th scope="col" class="hl">Pro</th></tr></thead>
+                        <caption class="sr">Perbandingan paket Free, Pro, dan Premium</caption>
+                        <thead><tr><th scope="col">Fitur</th><th scope="col">Free</th><th scope="col" class="hl">Pro</th><th scope="col">Premium</th></tr></thead>
                         <tbody>
-                            <tr><th scope="row">Prompt per hari</th><td><?= $PLAN_FREE['quota'] ?></td><td class="hl"><?= $PLAN_PRO['quota'] ?></td></tr>
-                            <tr><th scope="row">Wizard 5 langkah</th><td class="y">✓</td><td class="y hl">✓</td></tr>
-                            <tr><th scope="row">17 palet &amp; 13 gaya visual</th><td class="y">✓</td><td class="y hl">✓</td></tr>
-                            <tr><th scope="row">14 elemen website</th><td class="y">✓</td><td class="y hl">✓</td></tr>
-                            <tr><th scope="row">Batas upload foto</th><td><?= $PLAN_FREE['photo'] ?></td><td class="hl"><?= $PLAN_PRO['photo'] ?></td></tr>
-                            <tr><th scope="row">Batas upload musik</th><td><?= $PLAN_FREE['music'] ?></td><td class="hl"><?= $PLAN_PRO['music'] ?></td></tr>
-                            <tr><th scope="row">API RSVP &amp; ucapan</th><td class="y">✓</td><td class="y hl">✓</td></tr>
-                            <tr><th scope="row">Ekspor RSVP</th><td class="y">✓</td><td class="y hl">✓</td></tr>
+                            <tr><th scope="row">Prompt per hari</th><td><?= $PLAN_FREE['quota'] ?></td><td class="hl"><?= $PLAN_PRO['quota'] ?></td><td><?= $PLAN_PRO['quota'] ?></td></tr>
+                            <tr><th scope="row">Wizard 5 langkah</th><td class="y">✓</td><td class="y hl">✓</td><td class="y">✓</td></tr>
+                            <tr><th scope="row">17 palet &amp; 13 gaya visual</th><td class="y">✓</td><td class="y hl">✓</td><td class="y">✓</td></tr>
+                            <tr><th scope="row">14 elemen website</th><td class="y">✓</td><td class="y hl">✓</td><td class="y">✓</td></tr>
+                            <tr><th scope="row">Batas upload foto</th><td><?= $PLAN_FREE['photo'] ?></td><td class="hl"><?= $PLAN_PRO['photo'] ?></td><td><?= $PLAN_PRO['photo'] ?></td></tr>
+                            <tr><th scope="row">Batas upload musik</th><td><?= $PLAN_FREE['music'] ?></td><td class="hl"><?= $PLAN_PRO['music'] ?></td><td><?= $PLAN_PRO['music'] ?></td></tr>
+                            <tr><th scope="row">API RSVP &amp; ucapan</th><td class="y">✓</td><td class="y hl">✓</td><td class="y">✓</td></tr>
+                            <tr><th scope="row">Ekspor RSVP</th><td class="y">✓</td><td class="y hl">✓</td><td class="y">✓</td></tr>
+                            <tr><th scope="row">Undangan dibuat otomatis oleh AI</th><td class="n">–</td><td class="n hl">–</td><td class="y">✓</td></tr>
+                            <tr><th scope="row">Hosting undangan online</th><td class="n">–</td><td class="n hl">–</td><td class="y">✓</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -511,6 +538,10 @@ $jsVer     = @filemtime(__DIR__ . '/assets/landing.js') ?: time();
                     <details>
                         <summary>Bagaimana cara upgrade ke Pro?</summary>
                         <p>Masuk ke dashboard, pilih upgrade ke Pro, lalu bayar lewat Midtrans. Paket aktif otomatis setelah pembayaran lunas dan berlaku 30 hari.</p>
+                    </details>
+                    <details>
+                        <summary>Apa itu paket Premium?</summary>
+                        <p>Premium membuat undangan otomatis dengan AI dan langsung meng-hosting-nya di alamat khusus, tanpa kamu menyalin prompt. Pilihan: 7 hari Rp38.000 (3 pembuatan), 14 hari Rp45.000 (5 pembuatan), atau 30 hari Rp50.000 (10 pembuatan). Undangan aktif selama masa Premium berlaku.</p>
                     </details>
                 </div>
             </div>

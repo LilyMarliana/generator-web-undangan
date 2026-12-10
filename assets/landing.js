@@ -249,7 +249,7 @@
     var cap = $('#storyCap');
     var capText = ['Data pasangan', 'Tema & gaya visual', 'Elemen & upload', 'Cerita & ucapan', 'Prompt siap pakai'];
     var curStep = -1;
-    var mobileMode = function () { return window.innerWidth <= 960 || reduce; };
+    var mobileMode = function () { return reduce; }; // animasi mengikuti gulir di semua ukuran layar; autoplay hanya untuk yang mematikan animasi
 
     function setStep(i) {
         if (i === curStep) return;

@@ -6,7 +6,7 @@ $sfWa   = 'https://wa.me/6281958431365?text=' . rawurlencode('Halo Invitia, saya
 $sfIg   = 'https://www.instagram.com/'; // ganti dengan link akun Instagram Invitia, contoh: https://www.instagram.com/invitia.id/
 $sfCols = [
     'Perusahaan' => [['Tentang kami', 'tentang'], ['Cara penggunaan', 'cara-penggunaan'], ['Hubungi kami', 'kontak']],
-    'Bantuan'    => [['Paket Free & Pro', 'paket'], ['Pertanyaan umum', 'faq'], ['Panduan integrasi API', 'api']],
+    'Bantuan'    => [['Paket & Harga', 'paket'], ['Pertanyaan umum', 'faq'], ['Panduan integrasi API', 'api']],
     'Kebijakan'  => [['Syarat & ketentuan', 'syarat'], ['Kebijakan privasi', 'privasi'], ['Kebijakan pembayaran', 'pembayaran']],
 ];
 ?>

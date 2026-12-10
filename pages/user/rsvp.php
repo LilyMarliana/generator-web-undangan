@@ -75,8 +75,9 @@ app_header('RSVP Tamu', 'rsvp', [
 <section class="stats">
     <div class="stat"><span class="stat-ico"><?= icon('list') ?></span><div><div class="stat-val"><?= (int)$sum['total'] ?></div><div class="stat-label">Total RSVP</div></div></div>
     <div class="stat"><span class="stat-ico"><?= icon('check') ?></span><div><div class="stat-val"><?= (int)$sum['hadir'] ?></div><div class="stat-label">Hadir</div></div></div>
-    <div class="stat"><span class="stat-ico"><?= icon('users') ?></span><div><div class="stat-val"><?= (int)$sum['tamu'] ?></div><div class="stat-label">Total tamu hadir</div></div></div>
-    <div class="stat"><span class="stat-ico"><?= icon('chat') ?></span><div><div class="stat-val"><?= (int)$sum['tidak'] ?> / <?= (int)$sum['belum'] ?></div><div class="stat-label">Tidak hadir / belum pasti</div></div></div>
+    <div class="stat"><span class="stat-ico"><?= icon('users') ?></span><div><div class="stat-val"><?= (int)$sum['tamu'] ?></div><div class="stat-label">Orang hadir</div></div></div>
+    <div class="stat"><span class="stat-ico"><?= icon('chat') ?></span><div><div class="stat-val"><?= (int)$sum['tidak'] ?></div><div class="stat-label">Tidak hadir</div></div></div>
+    <div class="stat"><span class="stat-ico"><?= icon('list') ?></span><div><div class="stat-val"><?= (int)$sum['belum'] ?></div><div class="stat-label">Belum pasti</div></div></div>
 </section>
 
 <form class="toolbar" method="get">
@@ -112,23 +113,22 @@ app_header('RSVP Tamu', 'rsvp', [
     <form method="post" action="rsvp_action.php" id="bulkForm">
         <?= csrf_field() ?><input type="hidden" name="back" value="<?= e($back) ?>">
         <div class="bulkbar">
-            <label class="check"><input type="checkbox" id="checkAll"> Pilih semua di halaman ini</label>
+            <label class="check"><input type="checkbox" id="checkAll"> Pilih semua RSVP di halaman ini</label>
             <span class="small muted" id="selCount"></span>
             <button class="btn-danger btn-sm" type="submit" name="do" value="bulk_delete" id="bulkBtn"><?= icon('trash') ?> Hapus terpilih</button>
             <span class="small muted" style="margin-left:auto;"><?= $total ?> RSVP</span>
         </div>
         <div class="table-wrap">
             <table class="tbl stack-sm">
-                <thead><tr><th style="width:36px;"></th><th>Nama</th><th>Status</th><th class="num">Tamu</th><th>Pesan</th><th>Undangan</th><th>Waktu</th><th></th></tr></thead>
+                <thead><tr><th style="width:36px;"></th><th>Nama</th><th>Status</th><th class="num">Tamu</th><th>Pesan</th><th>Waktu</th><th></th></tr></thead>
                 <tbody>
                 <?php foreach ($rows as $r): ?>
                     <tr>
                         <td data-label="Pilih"><input type="checkbox" class="rowcheck" name="ids[]" value="<?= (int)$r['id'] ?>" aria-label="Pilih <?= e($r['name']) ?>"></td>
-                        <td class="cell-title" data-label="Nama"><?= e($r['name']) ?></td>
+                        <td class="cell-title" data-label="Nama"><?= e($r['name']) ?><span class="sub-line"><?= e($r['title']) ?></span></td>
                         <td data-label="Status"><?= attending_badge($r['attending']) ?></td>
                         <td class="num" data-label="Tamu"><?= (int)$r['guests'] ?></td>
                         <td class="msg" data-label="Pesan"><?= $r['message'] !== null && $r['message'] !== '' ? e($r['message']) : '<span class="muted">-</span>' ?></td>
-                        <td class="cell-sub" data-label="Undangan"><?= e($r['title']) ?></td>
                         <td class="cell-sub nowrap" data-label="Waktu"><?= e(fmt_date($r['created_at'])) ?></td>
                         <td class="cell-actions">
                             <div class="row-actions">

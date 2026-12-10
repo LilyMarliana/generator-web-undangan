@@ -1,4 +1,7 @@
 RewriteEngine On
+# Tolak file cadangan/sementara
+RewriteRule (\.(bak[^/]*|old|orig|swp)|~)$ - [F,L]
+
 
 RewriteRule ^storage/([a-f0-9]{13,15}\.[0-9]{8}\.(?:jpe?g|png|mp3))$ storage.php?file=$1 [L,QSA]
 RewriteRule ^i/([a-z0-9-]{6,64})$ i.php?s=$1 [L,QSA]
