@@ -5,6 +5,8 @@ assets/*.mp3
 !assets/logo.png
 !assets/logo-symbol.png
 !assets/logo-wordmark.png
+!assets/logo-mark.png
+!assets/logo-mark-dark.png
 !assets/favicon.png
 !assets/apple-touch-icon.png
 !assets/og-image.jpg

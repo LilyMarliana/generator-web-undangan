@@ -84,9 +84,15 @@ $recentRsvp = $st->fetchAll();
 $respTotal = max(1, (int)$rs['total']);
 $firstName = explode(' ', trim($_SESSION['user']['name']))[0];
 
+$nowWita = new DateTime('now', new DateTimeZone('Asia/Makassar'));
+$jam    = (int)$nowWita->format('G');
+$sapa   = $jam >= 4 && $jam < 11 ? 'Selamat pagi' : ($jam < 15 ? 'Selamat siang' : ($jam < 18 ? 'Selamat sore' : 'Selamat malam'));
+$hariId = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+$blnId  = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+$tglId  = $hariId[(int)$nowWita->format('w')] . ', ' . $nowWita->format('j') . ' ' . $blnId[(int)$nowWita->format('n')] . ' ' . $nowWita->format('Y');
 app_header('Ringkasan', 'dashboard', [
-    'heading'  => 'Halo, ' . $firstName,
-    'subtitle' => 'Ringkasan undangan, RSVP, dan ucapan dari tamu kamu.',
+    'heading'  => $sapa . ', ' . $firstName,
+    'subtitle' => $tglId . ' · Ringkasan undangan, RSVP, dan ucapan dari tamu kamu.',
     'actions'  => '<a class="btn-primary" href="generator.php">' . icon('plus') . ' Buat Undangan</a>',
 ]);
 ?>
@@ -96,6 +102,34 @@ app_header('Ringkasan', 'dashboard', [
     <div class="stat"><span class="stat-ico"><?= icon('users') ?></span><div><div class="stat-val"><?= (int)$rs['tamu_hadir'] ?></div><div class="stat-label">Tamu akan hadir</div></div></div>
     <div class="stat"><span class="stat-ico"><?= icon('chat') ?></span><div><div class="stat-val"><?= $totalWishes ?></div><div class="stat-label">Ucapan tamu</div></div></div>
 </section>
+
+<?php
+$nsLink = has_page('undangan.php') ? 'undangan.php' : 'generator.php';
+$nsSteps = [
+    ['Buat undangan pertamamu', (int)$totalUndangan > 0, 'generator.php', 'Buat undangan'],
+    ['Terima RSVP pertama dari tamu', (int)$rs['total'] > 0, $nsLink, 'Lihat undangan'],
+    ['Terima ucapan pertama dari tamu', (int)$totalWishes > 0, $nsLink, 'Lihat undangan'],
+];
+$nsDone = count(array_filter(array_column($nsSteps, 1)));
+if ($nsDone < count($nsSteps)):
+?>
+<section class="card nextsteps">
+    <div class="ns-head">
+        <h2 class="card-title">Langkah berikutnya</h2>
+        <span class="ns-count"><?= $nsDone ?> dari <?= count($nsSteps) ?> selesai</span>
+    </div>
+    <div class="ns-bar" aria-hidden="true"><span style="width:<?= round($nsDone / count($nsSteps) * 100) ?>%"></span></div>
+    <ol class="ns-list">
+        <?php foreach ($nsSteps as $i => $st): ?>
+            <li class="<?= $st[1] ? 'done' : '' ?>">
+                <span class="ns-dot"><?= $st[1] ? icon('check') : ($i + 1) ?></span>
+                <span class="ns-text"><?= e($st[0]) ?></span>
+                <?php if (!$st[1]): ?><a href="<?= e($st[2]) ?>"><?= e($st[3]) ?> &rarr;</a><?php endif; ?>
+            </li>
+        <?php endforeach; ?>
+    </ol>
+</section>
+<?php endif; ?>
 
 <div class="grid-2 mb">
     <section class="card">
@@ -132,7 +166,7 @@ app_header('Ringkasan', 'dashboard', [
     $prem = premium_status((int)current_user()['id']);
     ?>
     <section class="card">
-        <h2 class="card-title">Kuota pembuatan hari ini</h2>
+        <h2 class="card-title">Paket &amp; kuota</h2>
         <?php if ($quota === null): ?>
             <p><strong><?= $prem['active'] ? 'Paket Premium aktif' : 'Paket Pro aktif' ?></strong></p>
             <?php if ($prem['active']): ?><p class="small muted">Sisa kuota pembuatan AI: <strong><?= (int)$prem['credits'] ?></strong> kali.</p><?php endif; ?>
@@ -155,9 +189,13 @@ app_header('Ringkasan', 'dashboard', [
             </div>
         <?php endif; ?>
 
-        <h3 class="card-title" style="margin-top:22px;">Undangan terbaru
+    </section>
+</div>
+
+<section class="card">
+        <h2 class="card-title">Undangan terbaru
             <?php if (has_page('undangan.php')): ?><a href="undangan.php">Lihat semua</a><?php endif; ?>
-        </h3>
+        </h2>
         <?php if (!$recent): ?>
             <p class="muted">Belum ada undangan. <a href="generator.php">Buat yang pertama</a>.</p>
         <?php else: ?>
@@ -172,8 +210,7 @@ app_header('Ringkasan', 'dashboard', [
                 </div>
             <?php endforeach; ?>
         <?php endif; ?>
-    </section>
-</div>
+</section>
 
 <section class="card">
     <h2 class="card-title">RSVP terbaru

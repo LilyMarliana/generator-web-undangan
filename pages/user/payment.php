@@ -30,23 +30,34 @@ if (!$payment): ?>
         <a class="btn-primary" href="dashboard.php">Kembali ke Dashboard</a>
     </section>
 <?php elseif (in_array($payment['status'], ['settlement', 'capture'], true)): ?>
-    <section class="card">
-        <h2 class="card-title">Pembayaran berhasil <span class="badge b-ok">Lunas</span></h2>
+    <section class="card pay-ok" data-confetti="pay-<?= e((string)($payment['order_id'] ?? $payment['id'] ?? '')) ?>">
+        <div class="pay-hero">
+            <span class="pay-check"><?= icon('check') ?></span>
+            <h2>Pembayaran berhasil</h2>
+            <span class="badge b-ok pay-badge">Lunas</span>
+        </div>
         <?php if ($planInfo): ?>
             <?php $ps = premium_status((int)current_user()['id']); ?>
-            <p>Paket Premium kamu sudah aktif. Undanganmu bisa dibuat otomatis oleh AI dan langsung online selama masa aktif paket.</p>
-            <dl class="kv">
+            <p class="pay-lead">Paket Premium kamu sudah aktif. Undanganmu bisa dibuat otomatis oleh AI dan langsung online selama masa aktif paket.</p>
+            <div class="pay-amount"><small>Total dibayar</small><strong>Rp<?= number_format((int)$payment['amount'], 0, ',', '.') ?></strong></div>
+            <dl class="pay-grid">
                 <div><dt>Paket</dt><dd><?= e($planInfo['name']) ?></dd></div>
-                <div><dt>Dibayar</dt><dd>Rp<?= number_format((int)$payment['amount'], 0, ',', '.') ?></dd></div>
                 <div><dt>Berlaku sampai</dt><dd><?= $ps['expires'] ? e(fmt_date($ps['expires'], false)) : '-' ?></dd></div>
                 <div><dt>Sisa kuota pembuatan AI</dt><dd><?= (int)$ps['credits'] ?> kali</dd></div>
-                <div><dt>No. pesanan</dt><dd class="mono"><?= e($orderId) ?></dd></div>
+                <div class="pay-wide"><dt>No. pesanan</dt>
+                    <dd class="pay-order"><code><?= e($orderId) ?></code><button type="button" class="btn-outline btn-sm" data-copy="<?= e($orderId) ?>" data-label="Salin">Salin</button></dd>
+                </div>
             </dl>
         <?php else: ?>
-            <p>Paket Pro kamu aktif selama 30 hari.</p>
+            <p class="pay-lead">Paket Pro kamu aktif selama 30 hari.</p>
         <?php endif; ?>
-        <div class="form-actions">
-            <a class="btn-primary" href="dashboard.php">Ke Dashboard</a>
+        <div class="form-actions pay-actions">
+            <?php if ($planInfo && has_page('premium.php')): ?>
+                <a class="btn-primary" href="premium.php">Buat undangan Premium</a>
+                <a class="btn-outline" href="dashboard.php">Ke Dashboard</a>
+            <?php else: ?>
+                <a class="btn-primary" href="dashboard.php">Ke Dashboard</a>
+            <?php endif; ?>
             <?php if ($planInfo && has_page('undangan.php')): ?><a class="btn-outline" href="undangan.php">Undangan Saya</a><?php endif; ?>
         </div>
     </section>

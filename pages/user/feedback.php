@@ -58,13 +58,13 @@ app_header('Beri Masukan', 'feedback', ['subtitle' => 'Ceritakan pengalamanmu me
 ?>
 <?php foreach ($errors as $err): ?><div class="alert alert-error"><?= e($err) ?></div><?php endforeach; ?>
 
-<div class="card">
+<div class="card fb-card">
     <form method="post" novalidate>
         <?= csrf_field() ?>
         <div class="form-group">
             <label>Seberapa puas kamu?</label>
             <div class="rate">
-                <?php foreach ([1 => '1 · Kurang', 2 => '2', 3 => '3 · Cukup', 4 => '4', 5 => '5 · Sangat puas'] as $v => $lab): ?>
+                <?php foreach ([1 => 'Kurang', 2 => 'Biasa', 3 => 'Cukup', 4 => 'Bagus', 5 => 'Sangat puas'] as $v => $lab): ?>
                     <label><input type="radio" name="rating" value="<?= $v ?>"<?= $old['rating'] === (string)$v ? ' checked' : '' ?>> <?= e($lab) ?></label>
                 <?php endforeach; ?>
             </div>
@@ -78,9 +78,18 @@ app_header('Beri Masukan', 'feedback', ['subtitle' => 'Ceritakan pengalamanmu me
         <div class="form-group">
             <label for="message">Masukanmu</label>
             <textarea id="message" name="message" maxlength="1000" placeholder="Contoh: Di langkah 3, tombol upload foto kurang jelas. Aku bingung harus klik di mana."><?= e($old['message']) ?></textarea>
-            <div class="hint">10 sampai 1000 karakter.</div>
+            <div class="hint fb-hint"><span>10 sampai 1000 karakter.</span><span id="fbCount">0 / 1000</span></div>
+            <script>(function () { var t = document.getElementById('message'), c = document.getElementById('fbCount'); if (!t || !c) return; function u() { c.textContent = t.value.length + ' / 1000'; } t.addEventListener('input', u); u(); })();</script>
         </div>
         <button class="btn-primary" type="submit">Kirim Masukan</button>
+        <p class="fb-note">Terima kasih, setiap masukan kami baca dan jadi bahan perbaikan Invitia.</p>
+        <script>(function () {
+            var f = document.querySelector('.fb-card form'); if (!f) return;
+            var b = f.querySelector('button[type=submit]'); if (!b) return;
+            var label = b.textContent;
+            f.addEventListener('submit', function () { b.disabled = true; b.textContent = 'Mengirim\u2026'; });
+            window.addEventListener('pageshow', function () { b.disabled = false; b.textContent = label; });
+        })();</script>
     </form>
 </div>
 
